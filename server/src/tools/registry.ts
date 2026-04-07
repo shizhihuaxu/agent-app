@@ -15,12 +15,17 @@ const endpointSchema = z.object({
   timeout: z.number().optional().default(5000),
 });
 
-const authSchema = z.object({
+const authItemSchema = z.object({
   type: z.literal('api_key'),
   keyName: z.string(),
   location: z.enum(['header', 'query']),
   envVar: z.string(),
-}).optional();
+});
+
+const authSchema = z.union([
+  authItemSchema,
+  z.array(authItemSchema),
+]).optional();
 
 const responseMappingSchema = z.object({
   extractPath: z.string().optional(),

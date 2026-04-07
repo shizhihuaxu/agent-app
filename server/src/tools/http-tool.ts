@@ -30,16 +30,27 @@ function resolveAuth(
 ): { headers?: Record<string, string>; params?: Record<string, string> } {
   if (!tool.auth) return {};
 
-  const apiKey = process.env[tool.auth.envVar];
-  if (!apiKey) {
-    logger.warn(`Missing env var ${tool.auth.envVar} for tool ${tool.name}`);
-    return {};
+  const items = Array.isArray(tool.auth) ? tool.auth : [tool.auth];
+  const headers: Record<string, string> = {};
+  const params: Record<string, string> = {};
+
+  for (const item of items) {
+    const value = process.env[item.envVar];
+    if (!value) {
+      logger.warn(`Missing env var ${item.envVar} for tool ${tool.name}`);
+      continue;
+    }
+    if (item.location === 'header') {
+      headers[item.keyName] = value;
+    } else {
+      params[item.keyName] = value;
+    }
   }
 
-  if (tool.auth.location === 'header') {
-    return { headers: { [tool.auth.keyName]: apiKey } };
-  }
-  return { params: { [tool.auth.keyName]: apiKey } };
+  return {
+    ...(Object.keys(headers).length > 0 && { headers }),
+    ...(Object.keys(params).length > 0 && { params }),
+  };
 }
 
 export interface ToolExecutionResult {
