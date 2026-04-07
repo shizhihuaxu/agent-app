@@ -8,21 +8,22 @@
     "start": "node dist/main.js"
   },
   "dependencies": {
-    "openai": "^4.78.0",
-    "fastify": "^5.2.0",
     "axios": "^1.7.9",
-    "yaml": "^2.7.0",
-    "zod": "^3.24.1",
-    "pino": "^9.6.0",
-    "uuid": "^11.0.5",
     "better-sqlite3": "^11.8.1",
-    "swagger-parser": "^10.0.3"
+    "dotenv": "^17.4.1",
+    "fastify": "^5.2.0",
+    "openai": "^4.78.0",
+    "pino": "^9.6.0",
+    "swagger-parser": "^10.0.3",
+    "uuid": "^11.0.5",
+    "yaml": "^2.7.0",
+    "zod": "^3.24.1"
   },
   "devDependencies": {
-    "typescript": "^5.7.3",
-    "tsx": "^4.19.2",
+    "@types/better-sqlite3": "^7.6.12",
     "@types/node": "^22.10.5",
     "@types/uuid": "^10.0.0",
-    "@types/better-sqlite3": "^7.6.12"
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
   }
 }

@@ -261,7 +261,7 @@ npm run dev                   # tsx watch 开发模式（端口 3000）
 
 # 前端
 cd web
-npm run dev                   # Vite 开发模式（端口 5173，自动代理 /api 到 3000）
+npm run dev                   # Vite 开发模式（端口 5179，自动代理 /api 到 3000）
 ```
 
 ### 生产部署
@@ -273,3 +273,4 @@ docker compose logs -f server # 查看后端日志
 ```
 
 访问 `http://localhost` 即可使用 Web UI。
+
