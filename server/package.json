@@ -1,0 +1,25 @@
+{
+  "name": "agent-app-server",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "build": "tsc",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "openai": "^4.78.0",
+    "fastify": "^5.2.0",
+    "axios": "^1.7.9",
+    "yaml": "^2.7.0",
+    "zod": "^3.24.1",
+    "pino": "^9.6.0",
+    "uuid": "^11.0.5"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "tsx": "^4.19.2",
+    "@types/node": "^22.10.5",
+    "@types/uuid": "^10.0.0"
+  }
+}

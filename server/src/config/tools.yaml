@@ -1,0 +1,56 @@
+tools:
+  - name: query_user_info
+    description: "根据用户ID或手机号查询用户信息，包括姓名、注册时间、会员等级等"
+    parameters:
+      type: object
+      properties:
+        user_id:
+          type: string
+          description: "用户ID"
+        phone:
+          type: string
+          description: "手机号"
+      required: []
+    endpoint:
+      url: "https://api.example.com/users/search"
+      method: GET
+      timeout: 5000
+    auth:
+      type: api_key
+      keyName: X-API-Key
+      location: header
+      envVar: BACKEND_API_KEY
+    responseMapping:
+      extractPath: "data"
+
+  - name: query_orders
+    description: "查询用户的订单列表，支持按时间范围和状态筛选"
+    parameters:
+      type: object
+      properties:
+        user_id:
+          type: string
+          description: "用户ID"
+        status:
+          type: string
+          enum: [pending, paid, shipped, completed, cancelled]
+          description: "订单状态"
+        start_date:
+          type: string
+          description: "开始日期 (YYYY-MM-DD)"
+        end_date:
+          type: string
+          description: "结束日期 (YYYY-MM-DD)"
+      required: [user_id]
+    endpoint:
+      url: "https://api.example.com/orders"
+      method: GET
+      timeout: 10000
+    auth:
+      type: api_key
+      keyName: X-API-Key
+      location: header
+      envVar: BACKEND_API_KEY
+    responseMapping:
+      extractPath: "data.orders"
+      maxItems: 20

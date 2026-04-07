@@ -218,15 +218,14 @@ tools:
 #### 模型选择：DeepSeek V3
 
 
-| 项目           | 说明                            |
-| ------------ | ----------------------------- |
-| 模型           | DeepSeek V3 (deepseek-chat)   |
-| API 地址       | `https://api.deepseek.com/v1` |
-| 协议           | OpenAI 兼容格式，可直接使用 OpenAI SDK  |
-| Tool Calling | 支持 Function Calling           |
-| 上下文窗口        | 64K tokens                    |
-| 优势           | 性价比高、中文能力强、推理能力优秀             |
-
+| 项目         | 说明                                   |
+| ------------ | -------------------------------------- |
+| 模型         | DeepSeek V3 (deepseek-chat)            |
+| API 地址     | `https://api.deepseek.com`             |
+| 协议         | OpenAI 兼容格式，可直接使用 OpenAI SDK |
+| Tool Calling | 支持 Function Calling                  |
+| 上下文窗口   | 64K tokens                             |
+| 优势         | 性价比高、中文能力强、推理能力优秀     |
 
 **注意事项：**
 
@@ -241,7 +240,7 @@ import OpenAI from 'openai';
 
 const client = new OpenAI({
   apiKey: process.env.DEEPSEEK_API_KEY,
-  baseURL: 'https://api.deepseek.com/v1',
+  baseURL: 'https://api.deepseek.com',
 });
 
 async function chat(messages: Message[]): Promise<LLMResponse> {
