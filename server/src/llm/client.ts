@@ -1,30 +1,34 @@
 import OpenAI from 'openai';
-import { getConfig } from '../config/app.js';
 import type { ChatMessage, LLMResponse, ToolSchema } from './types.js';
+import { getActiveModel, getModelById, type ModelConfig } from './models.js';
 import { logger } from '../logger.js';
 
-let _client: OpenAI | null = null;
+const clientCache = new Map<string, OpenAI>();
 
-function getClient(): OpenAI {
-  if (_client) return _client;
-  const config = getConfig();
-  _client = new OpenAI({
-    apiKey: config.DEEPSEEK_API_KEY,
-    baseURL: config.LLM_BASE_URL,
+function getClient(modelConfig: ModelConfig): OpenAI {
+  const cacheKey = `${modelConfig.baseURL}::${modelConfig.apiKey}`;
+  let client = clientCache.get(cacheKey);
+  if (client) return client;
+
+  client = new OpenAI({
+    apiKey: modelConfig.apiKey,
+    baseURL: modelConfig.baseURL,
   });
-  return _client;
+  clientCache.set(cacheKey, client);
+  return client;
 }
 
 export async function chatCompletion(
   messages: ChatMessage[],
   tools?: ToolSchema[],
+  modelId?: string,
 ): Promise<LLMResponse> {
-  const config = getConfig();
-  const client = getClient();
+  const modelConfig = modelId ? getModelById(modelId) ?? getActiveModel() : getActiveModel();
+  const client = getClient(modelConfig);
   const startTime = Date.now();
 
   const params: OpenAI.Chat.Completions.ChatCompletionCreateParamsNonStreaming = {
-    model: config.LLM_MODEL,
+    model: modelConfig.model,
     messages: messages as OpenAI.Chat.Completions.ChatCompletionMessageParam[],
   };
 
@@ -45,7 +49,8 @@ export async function chatCompletion(
 
   logger.info({
     type: 'llm_call',
-    model: config.LLM_MODEL,
+    model: modelConfig.model,
+    modelId: modelConfig.id,
     ...usage,
   });
 

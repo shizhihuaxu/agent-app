@@ -3,6 +3,8 @@ import { getConfig } from '../config/app.js';
 import { logger } from '../logger.js';
 import { chatRoutes } from './routes/chat.js';
 import { toolRoutes } from './routes/tools.js';
+import { statsRoutes } from './routes/stats.js';
+import { modelRoutes } from './routes/models.js';
 
 export async function createServer() {
   const app = Fastify({
@@ -26,6 +28,8 @@ export async function createServer() {
 
   await app.register(chatRoutes);
   await app.register(toolRoutes);
+  await app.register(statsRoutes);
+  await app.register(modelRoutes);
 
   app.get('/api/health', async () => ({ status: 'ok' }));
 

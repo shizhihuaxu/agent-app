@@ -10,6 +10,8 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   MAX_TOOL_ROUNDS: z.coerce.number().default(5),
   TOOL_CONFIG_PATH: z.string().default('src/config/tools.yaml'),
+  DB_PATH: z.string().default('data/agent-app.db'),
+  LLM_MODELS: z.string().optional(),
 });
 
 export type AppConfig = z.infer<typeof envSchema>;

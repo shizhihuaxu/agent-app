@@ -10,11 +10,16 @@ export interface ConversationRecord {
   };
 }
 
-/**
- * In-memory conversation storage.
- * Can be replaced with a persistent backend (SQLite, PostgreSQL) in Phase 4.
- */
-class ConversationMemory {
+export interface ConversationStore {
+  create(id: string): ConversationRecord;
+  get(id: string): ConversationRecord | undefined;
+  appendMessage(id: string, message: ChatMessage): void;
+  incrementToolCallCount(id: string, count?: number): void;
+  list(): ConversationRecord[];
+  delete(id: string): boolean;
+}
+
+class InMemoryConversationStore implements ConversationStore {
   private store: Map<string, ConversationRecord> = new Map();
 
   create(id: string): ConversationRecord {
@@ -59,4 +64,17 @@ class ConversationMemory {
   }
 }
 
-export const conversationMemory = new ConversationMemory();
+let _store: ConversationStore = new InMemoryConversationStore();
+
+export function setConversationStore(store: ConversationStore): void {
+  _store = store;
+}
+
+export const conversationMemory: ConversationStore = {
+  create: (id) => _store.create(id),
+  get: (id) => _store.get(id),
+  appendMessage: (id, message) => _store.appendMessage(id, message),
+  incrementToolCallCount: (id, count) => _store.incrementToolCallCount(id, count),
+  list: () => _store.list(),
+  delete: (id) => _store.delete(id),
+};

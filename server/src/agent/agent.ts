@@ -13,6 +13,8 @@ import {
 } from '../conversation/manager.js';
 import { logger } from '../logger.js';
 import { RequestTracer, type Trace } from '../tracer.js';
+import { recordUsage } from '../stats/usage-stats.js';
+import { getActiveModel } from '../llm/models.js';
 
 export interface AgentEvent {
   event: 'thinking' | 'tool_call' | 'tool_result' | 'answer' | 'error' | 'done';
@@ -53,7 +55,7 @@ export async function runAgent(
     }
 
     tracer.addLLMStep({
-      model: config.LLM_MODEL,
+      model: getActiveModel().model,
       inputTokens: response.usage.inputTokens,
       outputTokens: response.usage.outputTokens,
       durationMs: response.usage.durationMs,
@@ -83,6 +85,11 @@ export async function runAgent(
   }
 
   const trace = tracer.finish();
+  try {
+    recordUsage(trace);
+  } catch (err) {
+    logger.warn({ err }, 'Failed to record usage stats');
+  }
   onEvent?.({ event: 'done', data: { conversation_id: cid } });
   return { conversationId: cid, answer: finalAnswer, trace };
 }
