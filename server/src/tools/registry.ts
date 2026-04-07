@@ -12,6 +12,7 @@ const endpointSchema = z.object({
   url: z.string().url(),
   method: z.enum(['GET', 'POST', 'PUT', 'DELETE']),
   headers: z.record(z.string()).optional(),
+  defaultParams: z.record(z.union([z.string(), z.number(), z.boolean()])).optional(),
   timeout: z.number().optional().default(5000),
 });
 

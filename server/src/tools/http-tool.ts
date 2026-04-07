@@ -79,13 +79,13 @@ export async function executeHttpTool(
     },
   };
 
+  const defaultParams = tool.endpoint.defaultParams;
+
   if (tool.endpoint.method === 'GET') {
-    requestConfig.params = { ...args, ...auth.params };
+    requestConfig.params = { ...defaultParams, ...args, ...auth.params };
   } else {
     requestConfig.data = args;
-    if (auth.params) {
-      requestConfig.params = auth.params;
-    }
+    requestConfig.params = { ...defaultParams, ...auth.params };
   }
 
   const attempt = async (retry: boolean): Promise<ToolExecutionResult> => {

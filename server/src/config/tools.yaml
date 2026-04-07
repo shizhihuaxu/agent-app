@@ -1,6 +1,9 @@
 tools:
   - name: query_user_info
     description: "根据用户ID或手机号查询用户信息，包括姓名、注册时间、会员等级等"
+    #默认查询参数
+    defaultParams:
+      size: 50
     parameters:
       type: object
       properties:
@@ -15,11 +18,12 @@ tools:
       url: "https://api.example.com/users/search"
       method: GET
       timeout: 5000
+    # auth 支持单个对象或数组（多个 header/query 字段）
     auth:
-      type: api_key
-      keyName: X-API-Key
-      location: header
-      envVar: BACKEND_API_KEY
+      - type: api_key
+        keyName: Token
+        location: header
+        envVar: BACKEND_API_KEY
     responseMapping:
       extractPath: "data"
 
