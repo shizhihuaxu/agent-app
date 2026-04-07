@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+      - BACKEND_API_KEY=${BACKEND_API_KEY}
+      - NODE_ENV=production
+      - TOOL_CONFIG_PATH=/app/config/tools.yaml
+    volumes:
+      - ./server/src/config/tools.yaml:/app/config/tools.yaml
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    depends_on:
+      - server
+    restart: unless-stopped

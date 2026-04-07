@@ -6,6 +6,8 @@ import { getConfig } from '../config/app.js';
 import { logger } from '../logger.js';
 import type { ToolSchema } from '../llm/types.js';
 
+type FSWatcher = ReturnType<typeof fs.watch>;
+
 const endpointSchema = z.object({
   url: z.string().url(),
   method: z.enum(['GET', 'POST', 'PUT', 'DELETE']),
@@ -46,6 +48,8 @@ export type ToolDefinition = z.infer<typeof toolDefinitionSchema>;
 
 class ToolRegistry {
   private tools: Map<string, ToolDefinition> = new Map();
+  private watcher: FSWatcher | null = null;
+  private resolvedConfigPath: string | null = null;
 
   loadFromYaml(filePath?: string): void {
     const config = getConfig();
@@ -58,6 +62,8 @@ class ToolRegistry {
       logger.warn(`Tool config not found at ${absolutePath}, starting with empty registry`);
       return;
     }
+
+    this.resolvedConfigPath = absolutePath;
 
     const raw = fs.readFileSync(absolutePath, 'utf-8');
     const parsed = parseYaml(raw);
@@ -98,6 +104,43 @@ class ToolRegistry {
   reload(): void {
     logger.info('Reloading tool configuration...');
     this.loadFromYaml();
+  }
+
+  /**
+   * Watch tools.yaml for changes and auto-reload.
+   * Uses a debounce to avoid reloading multiple times on rapid edits.
+   */
+  watch(): void {
+    if (this.watcher) return;
+
+    const filePath = this.resolvedConfigPath;
+    if (!filePath) {
+      logger.warn('Cannot watch: no config file loaded yet');
+      return;
+    }
+
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+
+    this.watcher = fs.watch(filePath, (eventType) => {
+      if (eventType !== 'change') return;
+
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        logger.info('tools.yaml changed on disk, reloading...');
+        try {
+          this.reload();
+        } catch (err) {
+          logger.error({ err }, 'Failed to reload tools after file change');
+        }
+      }, 300);
+    });
+
+    logger.info(`Watching ${filePath} for changes`);
+  }
+
+  stopWatch(): void {
+    this.watcher?.close();
+    this.watcher = null;
   }
 }
 

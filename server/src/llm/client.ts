@@ -37,12 +37,16 @@ export async function chatCompletion(
   const duration = Date.now() - startTime;
   const choice = response.choices[0];
 
+  const usage = {
+    inputTokens: response.usage?.prompt_tokens ?? 0,
+    outputTokens: response.usage?.completion_tokens ?? 0,
+    durationMs: duration,
+  };
+
   logger.info({
     type: 'llm_call',
     model: config.LLM_MODEL,
-    inputTokens: response.usage?.prompt_tokens,
-    outputTokens: response.usage?.completion_tokens,
-    durationMs: duration,
+    ...usage,
   });
 
   if (choice.message.tool_calls && choice.message.tool_calls.length > 0) {
@@ -57,11 +61,13 @@ export async function chatCompletion(
         },
       })),
       content: choice.message.content,
+      usage,
     };
   }
 
   return {
     type: 'answer',
     content: choice.message.content ?? '',
+    usage,
   };
 }

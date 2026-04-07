@@ -12,6 +12,7 @@ import {
   getMessages,
 } from '../conversation/manager.js';
 import { logger } from '../logger.js';
+import { RequestTracer, type Trace } from '../tracer.js';
 
 export interface AgentEvent {
   event: 'thinking' | 'tool_call' | 'tool_result' | 'answer' | 'error' | 'done';
@@ -24,10 +25,12 @@ export async function runAgent(
   userMessage: string,
   conversationId?: string,
   onEvent?: AgentEventCallback,
-): Promise<{ conversationId: string; answer: string }> {
+): Promise<{ conversationId: string; answer: string; trace: Trace }> {
   const config = getConfig();
   const conversation = getOrCreateConversation(conversationId);
   const cid = conversation.id;
+
+  const tracer = new RequestTracer(cid, userMessage);
 
   addUserMessage(cid, userMessage);
   onEvent?.({ event: 'thinking', data: { content: '正在分析您的问题...' } });
@@ -49,6 +52,13 @@ export async function runAgent(
       break;
     }
 
+    tracer.addLLMStep({
+      model: config.LLM_MODEL,
+      inputTokens: response.usage.inputTokens,
+      outputTokens: response.usage.outputTokens,
+      durationMs: response.usage.durationMs,
+    });
+
     if (response.type === 'answer') {
       finalAnswer = response.content;
       addAssistantMessage(cid, finalAnswer);
@@ -59,7 +69,7 @@ export async function runAgent(
     // response.type === 'tool_calls'
     addAssistantMessage(cid, response.content, response.calls);
 
-    const toolResults = await executeToolCalls(cid, response.calls, onEvent);
+    const toolResults = await executeToolCalls(cid, response.calls, onEvent, tracer);
     conversationMemory.incrementToolCallCount(cid, response.calls.length);
 
     if (round === config.MAX_TOOL_ROUNDS - 1) {
@@ -72,14 +82,16 @@ export async function runAgent(
     }
   }
 
+  const trace = tracer.finish();
   onEvent?.({ event: 'done', data: { conversation_id: cid } });
-  return { conversationId: cid, answer: finalAnswer };
+  return { conversationId: cid, answer: finalAnswer, trace };
 }
 
 async function executeToolCalls(
   conversationId: string,
   calls: ToolCall[],
   onEvent?: AgentEventCallback,
+  tracer?: RequestTracer,
 ): Promise<{ name: string; result: string }[]> {
   const results: { name: string; result: string }[] = [];
 
@@ -121,6 +133,14 @@ async function executeToolCalls(
       httpStatus: execResult.httpStatus,
       durationMs: execResult.durationMs,
       success: execResult.success,
+    });
+
+    tracer?.addToolStep({
+      tool: toolName,
+      params: args,
+      httpStatus: execResult.httpStatus,
+      durationMs: execResult.durationMs,
+      error: execResult.error,
     });
 
     const resultContent = execResult.success

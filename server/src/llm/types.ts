@@ -15,8 +15,14 @@ export interface ToolCall {
   };
 }
 
+export interface LLMUsage {
+  inputTokens: number;
+  outputTokens: number;
+  durationMs: number;
+}
+
 export type LLMResponse =
-  | { type: 'tool_calls'; calls: ToolCall[]; content: string | null }
-  | { type: 'answer'; content: string };
+  | { type: 'tool_calls'; calls: ToolCall[]; content: string | null; usage: LLMUsage }
+  | { type: 'answer'; content: string; usage: LLMUsage };
 
 export type ToolSchema = OpenAI.Chat.Completions.ChatCompletionTool;

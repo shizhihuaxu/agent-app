@@ -9,7 +9,8 @@ async function main() {
     logger.info('Configuration loaded');
 
     toolRegistry.loadFromYaml();
-    logger.info('Tool registry initialized');
+    toolRegistry.watch();
+    logger.info('Tool registry initialized (with file watcher)');
 
     await startServer();
   } catch (err) {

@@ -40,7 +40,54 @@ export function addToolResult(
   });
 }
 
+const MAX_MESSAGE_COUNT = 40;
+const TOOL_RESULT_TRUNCATE_LENGTH = 500;
+
 export function getMessages(conversationId: string): ChatMessage[] {
   const record = conversationMemory.get(conversationId);
-  return record?.messages ?? [];
+  if (!record) return [];
+
+  let messages = record.messages;
+
+  if (messages.length <= MAX_MESSAGE_COUNT) {
+    return messages;
+  }
+
+  return compressMessages(messages);
+}
+
+/**
+ * Compress conversation history to fit within context limits:
+ * 1. Always keep the system prompt (first message)
+ * 2. Keep the most recent messages intact
+ * 3. For older messages: truncate long tool results to summaries
+ */
+function compressMessages(messages: ChatMessage[]): ChatMessage[] {
+  const systemMsg = messages[0];
+  const tail = messages.slice(-MAX_MESSAGE_COUNT + 1);
+
+  const oldMessages = messages.slice(1, messages.length - MAX_MESSAGE_COUNT + 1);
+
+  const compressed: ChatMessage[] = [systemMsg];
+
+  for (const msg of oldMessages) {
+    if (msg.role === 'tool') {
+      const content = msg.content;
+      if (content.length > TOOL_RESULT_TRUNCATE_LENGTH) {
+        compressed.push({
+          ...msg,
+          content: content.slice(0, TOOL_RESULT_TRUNCATE_LENGTH) + '...[已截断]',
+        });
+      } else {
+        compressed.push(msg);
+      }
+    } else if (msg.role === 'assistant' && msg.tool_calls) {
+      compressed.push(msg);
+    } else {
+      compressed.push(msg);
+    }
+  }
+
+  compressed.push(...tail);
+  return compressed;
 }
