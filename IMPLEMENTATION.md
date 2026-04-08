@@ -268,6 +268,7 @@ npm run dev                   # Vite 开发模式（端口 5179，自动代理 /
 
 ```bash
 cp .env.example .env          # 填入真实配置
+cp server/src/config/example.tools.yaml server/src/config/tools.yaml # 填入真实的 openapi 接口
 docker compose up -d          # 一键启动
 docker compose logs -f server # 查看后端日志
 ```
